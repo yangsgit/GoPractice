@@ -1,21 +1,56 @@
 package main
 
 import (
-	"fmt"
 	"net/http"
+	"text/template"
+
+	"github.com/gorilla/mux"
 )
 
-func homeHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprint(w, "<h1>Welcome to my awesome site!</h1>")
+var homeTemplate *template.Template
+var contactTemplate *template.Template
+
+func home(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html")
+	if err := homeTemplate.Execute(w, nil); err != nil {
+		panic(err)
+	}
 }
 
-func contactHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	fmt.Fprint(w, "<h1>Contact Page</h1><p>To get int touch, email me at <a href=\"mailto:jon@calhoun.io\">jon@calhoun.io</a></p>.")
+func contact(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html")
+	if err := contactTemplate.Execute(w, nil); err != nil {
+		panic(err)
+	}
 }
+
+// func homeHandler(w http.ResponseWriter, r *http.Request) {
+// 	var err error
+//   	homeTemplate, err = template.ParseFiles("views/home.gohtml")
+//   	if err != nil {
+//     	panic(err)
+//   	}
+// 	w.Header().Set("Content-Type", "text/html")
+//   	if err := homeTemplate.Execute(w, nil); err != nil {
+//    	 	panic(err)
+//  	}
+// }
+
+// func contactHandler(w http.ResponseWriter, r *http.Request) {
+// 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+// 	fmt.Fprint(w, "<h1>Contact Page</h1><p>To get int touch, email me at <a href=\"mailto:jon@calhoun.io\">jon@calhoun.io</a></p>.")
+// }
 
 func main() {
-	http.HandleFunc("/", homeHandler)
-	http.HandleFunc("/contact", contactHandler)
-	http.ListenAndServe(":3000", nil)
+	var err error
+	homeTemplate, err = template.ParseFiles(
+		"views/home.gohtml",
+	)
+	if err != nil {
+		panic(err)
+	}
+	r := mux.NewRouter()
+	r.HandleFunc("/", home)
+	r.HandleFunc("/contact", contact)
+	http.ListenAndServe(":3000", r)
 }
