@@ -1,56 +1,44 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
-	"text/template"
 
+	"github.com/YangLi/lenslocked/controllers"
+	"github.com/YangLi/lenslocked/models"
 	"github.com/gorilla/mux"
 )
 
-var homeTemplate *template.Template
-var contactTemplate *template.Template
-
-func home(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	if err := homeTemplate.Execute(w, nil); err != nil {
-		panic(err)
-	}
-}
-
-func contact(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	if err := contactTemplate.Execute(w, nil); err != nil {
-		panic(err)
-	}
-}
-
-// func homeHandler(w http.ResponseWriter, r *http.Request) {
-// 	var err error
-//   	homeTemplate, err = template.ParseFiles("views/home.gohtml")
-//   	if err != nil {
-//     	panic(err)
-//   	}
-// 	w.Header().Set("Content-Type", "text/html")
-//   	if err := homeTemplate.Execute(w, nil); err != nil {
-//    	 	panic(err)
-//  	}
-// }
-
-// func contactHandler(w http.ResponseWriter, r *http.Request) {
-// 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-// 	fmt.Fprint(w, "<h1>Contact Page</h1><p>To get int touch, email me at <a href=\"mailto:jon@calhoun.io\">jon@calhoun.io</a></p>.")
-// }
+const (
+	host     = "localhost"
+	port     = 5432
+	user     = "I553294"
+	password = "any_password"
+	dbname   = "lenslocked"
+)
 
 func main() {
-	var err error
-	homeTemplate, err = template.ParseFiles(
-		"views/home.gohtml",
-	)
+	psqlInfo := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
+		host, port, user, password, dbname)
+	us, err := models.NewUserService(psqlInfo)
+	must(err)
+	defer us.Close()
+	us.AutoMigrate()
+
+	staticC := controllers.NewStatic()
+	usersC := controllers.NewUsers(us)
+
+	r := mux.NewRouter()
+	r.Handle("/", staticC.Home).Methods("GET")
+	r.Handle("/contact", staticC.Contact).Methods("GET")
+	r.HandleFunc("/signup", usersC.New).Methods("GET")
+	r.HandleFunc("/signup", usersC.Create).Methods("POST")
+	fmt.Println("Starting the server on :3000...")
+	http.ListenAndServe(":3000", r)
+}
+
+func must(err error) {
 	if err != nil {
 		panic(err)
 	}
-	r := mux.NewRouter()
-	r.HandleFunc("/", home)
-	r.HandleFunc("/contact", contact)
-	http.ListenAndServe(":3000", r)
 }

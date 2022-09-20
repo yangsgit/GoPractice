@@ -24,18 +24,28 @@ func main() {
 		panic(err)
 	}
 	// user := models.User{
-	// 	Name:  "Michael Scott",
-	// 	Email: "michael@dundermifflin.com",
+	// 	Name:  "",
+	// 	Email: "yj0112@gmail.com",
 	// }
 	// if err := us.Create(&user); err != nil {
 	// 	panic(err)
 	// }
 	defer us.Close()
 	// us.DestructiveReset()
-	user, _ := us.ByID(1)
-
+	// user, _ := us.ByID(1)
+	user, err := us.ByEmail("michael@dundermifflin.com")
 	if err != nil {
-		panic("error getting the user")
+		panic(err)
 	}
-	fmt.Println(user)
+	user.Name = "Updated Name"
+	if err := us.Update(user); err != nil {
+		panic(err)
+	}
+
+	foundUser, err := us.ByEmail("michael@dundermifflin.com")
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Println(foundUser)
 }
