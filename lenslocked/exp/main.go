@@ -23,6 +23,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	us.DestructiveReset()
 	// user := models.User{
 	// 	Name:  "",
 	// 	Email: "yj0112@gmail.com",
@@ -33,19 +34,19 @@ func main() {
 	defer us.Close()
 	// us.DestructiveReset()
 	// user, _ := us.ByID(1)
-	user, err := us.ByEmail("michael@dundermifflin.com")
-	if err != nil {
-		panic(err)
-	}
-	user.Name = "Updated Name"
-	if err := us.Update(user); err != nil {
-		panic(err)
-	}
+	// user, err := us.ByEmail("michael@dundermifflin.com")
+	// if err != nil {
+	// 	panic(err)
+	// }
+	// user.Name = "Updated Name"
+	// if err := us.Update(user); err != nil {
+	// 	panic(err)
+	// }
 
-	foundUser, err := us.ByEmail("michael@dundermifflin.com")
-	if err != nil {
-		panic(err)
-	}
+	// foundUser, err := us.ByEmail("michael@dundermifflin.com")
+	// if err != nil {
+	// 	panic(err)
+	// }
 
-	fmt.Println(foundUser)
+	// fmt.Println(foundUser)
 }
