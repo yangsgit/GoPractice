@@ -9,31 +9,44 @@ import (
 type Book struct {
 	gorm.Model
 	UserID uint   `gorm:"not_null;index"`
-	Title  string `gorm:"not_null"`
+	Title  string `gorm:"not_null;unique"`
 }
 
 type BookService struct {
 	db *gorm.DB
 }
 
-func (bs *BookService) Create(name string) (*Book, error) {
-	return nil, nil
+func (bs *BookService) Create(book *Book) error {
+	return bs.db.Create(book).Error
 }
 
 func (bs *BookService) Delete(book *Book) error {
-	return nil
+	return bs.db.Delete(book).Error
 }
 
 func (bs *BookService) Update(book *Book) error {
-	return nil
+	return bs.db.Save(book).Error
 }
 
 func (bs *BookService) FindByID(id string) (*Book, error) {
-	return nil, nil
+	var book Book
+	err := bs.db.Where("ID = ?", id).First(&book).Error
+	return &book, err
 }
 
 func (bs *BookService) FindByName(name string) (*Book, error) {
-	return nil, nil
+	var book Book
+	err := bs.db.Where("name = ?", name).First(&book).Error
+	return &book, err
+}
+
+func (bs *BookService) Close() error {
+	return bs.db.Close()
+}
+
+func (bs *BookService) AutoMigrate() error {
+	err := bs.db.AutoMigrate(&Book{}).Error
+	return err
 }
 
 func MainBookService() (*BookService, error) {

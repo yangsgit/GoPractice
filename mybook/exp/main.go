@@ -18,15 +18,13 @@ const (
 func main() {
 	psqlInfo := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
 		host, port, user, password, dbname)
-	us, err := models.NewUserService(psqlInfo)
+	services, err := models.NewServices(psqlInfo)
 	if err != nil {
 		panic(err)
 	}
-	defer us.Close()
+	defer services.User.Close()
+	defer services.Book.Close()
 
-	foundUser, err := us.ByEmail("yangli2@gmail.com")
-	if err != nil {
-		panic(err)
-	}
-	fmt.Println(foundUser)
+	services.Book.AutoMigrate()
+	services.User.AutoMigrate()
 }
