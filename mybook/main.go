@@ -49,9 +49,9 @@ func main() {
 	r.HandleFunc("/test-jwt", testJwt)
 	r.HandleFunc("/signin", controllers.SignIn)
 	r.HandleFunc("/signup", controllers.SignUp)
-	r.HandleFunc("/createBook", controllers.Authorize(controllers.CreateBook))
-	r.HandleFunc("/deleteBook", controllers.Authorize(controllers.DeleteBook))
-	r.HandleFunc("/images/{userID:[0-9]+}/{imageID}", controllers.Authorize(controllers.UploadImage)).Methods("POST")
+	r.HandleFunc("/create-book", controllers.Authorize(controllers.CreateBook))
+	r.HandleFunc("/delete-book", controllers.Authorize(controllers.DeleteBook))
+	r.HandleFunc("/images/{userID:[0-9]+}/{imageID}", controllers.Authorize(controllers.UploadImage))
 	http.ListenAndServe("localhost:3000", r)
 }
 

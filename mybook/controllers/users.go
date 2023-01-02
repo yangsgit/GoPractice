@@ -3,9 +3,11 @@ package controllers
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"mybook/models"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/golang-jwt/jwt"
 	"golang.org/x/crypto/bcrypt"
@@ -92,7 +94,7 @@ func SignIn(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	validToken, err := GenerateJWT(authUser.Email, authUser.Name)
+	validToken, err := GenerateJWT(authUser.ID, authUser.Email, authUser.Name)
 
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -108,37 +110,51 @@ func SignIn(w http.ResponseWriter, r *http.Request) {
 }
 
 func Authorize(handler http.HandlerFunc) http.HandlerFunc {
+
 	return func(w http.ResponseWriter, r *http.Request) {
-		if r.Header["Token"] == nil {
+		if r.Header["Authorization"] == nil {
+			http.Error(w, "token is empty", http.StatusBadRequest)
 			return
 		}
 		var mySigningKey = []byte(secretKey)
-		token, err := jwt.Parse(r.Header["Token"][0], func(token *jwt.Token) (interface{}, error) {
+		reqToken := r.Header.Get("Authorization")
+		tokenString := strings.Split(reqToken, "Bearer ")[1]
+		fmt.Printf("token string %s", tokenString)
+		token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
 			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 				return nil, ErrNotAuthorized
 			}
 			return mySigningKey, nil
 		})
-
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusForbidden)
+			return
+		}
 		if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-			id, ok := claims["UserID"].(int)
+			fmt.Printf("claims[UserID]: %s", claims["UserID"])
+			id, ok := claims["UserID"].(string)
 			if ok {
-				r.Header.Set("UserID", strconv.Itoa(id))
+				r.Header.Set("UserID", id)
 				handler.ServeHTTP(w, r)
 				return
+			} else {
+				http.Error(w, "Failed to parse jwt token", http.StatusForbidden)
 			}
+		} else {
+			http.Error(w, "Invalid Token", http.StatusForbidden)
 		}
-		json.NewEncoder(w).Encode(err)
 	}
 }
 
-func GenerateJWT(email string, password string) (string, error) {
-	var mySigningKey = []byte("secretKey")
+func GenerateJWT(id uint, email string, password string) (string, error) {
+	var mySigningKey = []byte(secretKey)
 	token := jwt.New(jwt.SigningMethodHS256)
 	claims := token.Claims.(jwt.MapClaims)
 
 	claims["authorized"] = true
 	claims["email"] = email
+	claims["UserID"] = strconv.FormatUint(uint64(id), 10)
+	token.Claims = claims
 	tokenString, err := token.SignedString(mySigningKey)
 	if err != nil {
 		return "", err
