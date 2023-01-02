@@ -1,30 +1,41 @@
 package main
 
 import (
-	"fmt"
 	"mybook/models"
 
 	_ "github.com/lib/pq"
 )
 
-const (
-	host     = "localhost"
-	port     = 5432
-	user     = "I553294"
-	password = "any_password"
-	dbname   = "lenslocked"
-)
-
 func main() {
-	psqlInfo := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
-		host, port, user, password, dbname)
-	services, err := models.NewServices(psqlInfo)
+
+	ms, err := models.MainService()
+
 	if err != nil {
 		panic(err)
 	}
-	defer services.User.Close()
-	defer services.Book.Close()
 
-	services.Book.AutoMigrate()
-	services.User.AutoMigrate()
+	// defer ms.Close()
+	// ms.AutoMigrateAll()
+
+	// book := models.Book{
+	// 	UserID: 3,
+	// 	Title:  "test book 5",
+	// }
+
+	// err = ms.Create(&book)
+
+	// if err != nil {
+	// 	panic(err)
+	// }
+
+	article := models.Article{
+		BookID:  10,
+		Title:   "Harry Poter",
+		Content: "Harry Poter is good at using broom",
+	}
+	err = ms.Article.Create(&article)
+
+	if err != nil {
+		panic(err)
+	}
 }

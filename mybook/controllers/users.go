@@ -5,6 +5,7 @@ import (
 	"errors"
 	"mybook/models"
 	"net/http"
+	"strconv"
 
 	"github.com/golang-jwt/jwt"
 	"golang.org/x/crypto/bcrypt"
@@ -101,11 +102,12 @@ func SignIn(w http.ResponseWriter, r *http.Request) {
 	var token models.Token
 	token.Email = authUser.Email
 	token.TokenString = validToken
+	token.UserID = authUser.ID
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(token)
 }
 
-func IsAuthorized(handler http.HandlerFunc) http.HandlerFunc {
+func ParseJWT(handler http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Header["Token"] == nil {
 			return
@@ -119,15 +121,9 @@ func IsAuthorized(handler http.HandlerFunc) http.HandlerFunc {
 		})
 
 		if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-			if claims["role"] == "admin" {
-
-				r.Header.Set("Role", "admin")
-				handler.ServeHTTP(w, r)
-				return
-
-			} else if claims["role"] == "user" {
-
-				r.Header.Set("Role", "user")
+			id, ok := claims["UserID"].(int)
+			if ok {
+				r.Header.Set("UserID", strconv.Itoa(id))
 				handler.ServeHTTP(w, r)
 				return
 			}

@@ -1,28 +1,51 @@
 package models
 
 import (
+	"fmt"
+
 	"github.com/jinzhu/gorm"
 )
 
-func NewServices(connectionInfo string) (*Services, error) {
-	db, err := gorm.Open("postgres", connectionInfo)
+type Services struct {
+	User    UserService
+	Book    BookService
+	Article ArticleService
+}
+
+type UserService struct {
+	db *gorm.DB
+}
+
+type BookService struct {
+	db *gorm.DB
+}
+
+type ArticleService struct {
+	db *gorm.DB
+}
+
+func MainService() (*Services, error) {
+	const (
+		host     = "localhost"
+		port     = 5432
+		user     = "I553294"
+		password = "any_password"
+		dbname   = "lenslocked"
+	)
+	psqlInfo := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
+		host, port, user, password, dbname)
+
+	db, err := gorm.Open("postgres", psqlInfo)
 	if err != nil {
 		return nil, err
 	}
 	db.LogMode(true)
-	bs, bsErr := MainBookService()
-	us, usErr := MainUserService()
 
-	if bsErr == nil {
-		bsErr = usErr
-	}
-	return &Services{
-		Book: *bs,
-		User: *us,
-	}, bsErr
-}
+	dbServices, err := &Services{
+		User:    UserService{db},
+		Article: ArticleService{db},
+		Book:    BookService{db},
+	}, nil
 
-type Services struct {
-	Book BookService
-	User UserService
+	return dbServices, err
 }

@@ -1,19 +1,13 @@
 package models
 
 import (
-	"fmt"
-
 	"github.com/jinzhu/gorm"
 )
 
 type Book struct {
 	gorm.Model
-	UserID uint   `gorm:"not_null;index"`
-	Title  string `gorm:"not_null;unique"`
-}
-
-type BookService struct {
-	db *gorm.DB
+	UserID uint   `gorm:"not_null,index"`
+	Title  string `gorm:"not_null"`
 }
 
 func (bs *BookService) Create(book *Book) error {
@@ -24,8 +18,14 @@ func (bs *BookService) Delete(book *Book) error {
 	return bs.db.Delete(book).Error
 }
 
+// So far only update title
 func (bs *BookService) Update(book *Book) error {
-	return bs.db.Save(book).Error
+	if err := bs.db.Model(book).Where("id = ?", book.ID).Update("title", book.Title).Error; err != nil {
+		if gorm.IsRecordNotFoundError(err) {
+			return gorm.ErrRecordNotFound
+		}
+	}
+	return nil
 }
 
 func (bs *BookService) FindByID(id string) (*Book, error) {
@@ -44,32 +44,7 @@ func (bs *BookService) Close() error {
 	return bs.db.Close()
 }
 
-func (bs *BookService) AutoMigrate() error {
+func (bs *BookService) AutoMigrateBook() error {
 	err := bs.db.AutoMigrate(&Book{}).Error
 	return err
-}
-
-func MainBookService() (*BookService, error) {
-	const (
-		host     = "localhost"
-		port     = 5432
-		user     = "I553294"
-		password = "any_password"
-		dbname   = "lenslocked"
-	)
-	psqlInfo := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
-		host, port, user, password, dbname)
-	bs, err := NewBookService(psqlInfo)
-	return bs, err
-}
-
-func NewBookService(connectionInfo string) (*BookService, error) {
-	db, err := gorm.Open("postgres", connectionInfo)
-	if err != nil {
-		return nil, err
-	}
-	db.LogMode(true)
-	return &BookService{
-		db: db,
-	}, nil
 }

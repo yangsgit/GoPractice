@@ -22,10 +22,6 @@ type User struct {
 	PasswordHash string
 }
 
-type UserService struct {
-	db *gorm.DB
-}
-
 func NewUserService(connectionInfo string) (*UserService, error) {
 	db, err := gorm.Open("postgres", connectionInfo)
 	if err != nil {

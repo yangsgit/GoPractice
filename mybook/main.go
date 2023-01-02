@@ -49,8 +49,8 @@ func main() {
 	r.HandleFunc("/test-jwt", testJwt)
 	r.HandleFunc("/signin", controllers.SignIn)
 	r.HandleFunc("/signup", controllers.SignUp)
-	// r.HandleFunc("/adminIndex", controllers.IsAuthorized(AdminIndex))
-	// r.HandleFunc("/userIndex", controllers.IsAuthorized(UserIndex))
+	r.HandleFunc("/createBook", controllers.ParseJWT(controllers.CreateBook))
+	r.HandleFunc("/deleteBook", controllers.ParseJWT(controllers.DeleteBook))
 	http.ListenAndServe("localhost:3000", r)
 }
 
