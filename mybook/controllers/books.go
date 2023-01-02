@@ -22,7 +22,7 @@ func CreateBook(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	authorized := strconv.FormatUint(uint64(book.ID), 7) == userID
+	authorized := strconv.FormatUint(uint64(book.UserID), 7) == userID
 	if !authorized {
 		http.Error(w, ErrMsgNoAuthorized, http.StatusForbidden)
 		return
@@ -52,7 +52,7 @@ func DeleteBook(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	authorized := strconv.FormatUint(uint64(book.ID), 7) == userID
+	authorized := strconv.FormatUint(uint64(book.UserID), 7) == userID
 	if !authorized {
 		http.Error(w, ErrMsgNoAuthorized, http.StatusForbidden)
 		return
@@ -82,7 +82,7 @@ func UpdateBook(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	authorized := strconv.FormatUint(uint64(book.ID), 7) == userID
+	authorized := strconv.FormatUint(uint64(book.UserID), 7) == userID
 	if !authorized {
 		http.Error(w, ErrMsgNoAuthorized, http.StatusForbidden)
 		return

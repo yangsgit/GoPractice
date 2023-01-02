@@ -49,3 +49,19 @@ func MainService() (*Services, error) {
 
 	return dbServices, err
 }
+
+func (ss *Services) Close() error {
+	err := ss.Article.Close()
+	if err != nil {
+		return err
+	}
+	err = ss.Book.Close()
+	if err != nil {
+		return err
+	}
+	err = ss.User.Close()
+	if err != nil {
+		return err
+	}
+	return nil
+}

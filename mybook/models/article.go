@@ -32,3 +32,7 @@ func (as *ArticleService) SearchByTitle(Title string) (*Article, error) {
 	err := as.db.Where("Title = ?", Title).First(&article).Error
 	return &article, err
 }
+
+func (as *ArticleService) Close() error {
+	return as.db.Close()
+}
