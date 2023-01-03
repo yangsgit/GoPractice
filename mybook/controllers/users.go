@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/golang-jwt/jwt"
 	"golang.org/x/crypto/bcrypt"
@@ -154,6 +155,8 @@ func GenerateJWT(id uint, email string, password string) (string, error) {
 	claims["authorized"] = true
 	claims["email"] = email
 	claims["UserID"] = strconv.FormatUint(uint64(id), 10)
+	claims["issuedAt"] = time.Now()
+
 	token.Claims = claims
 	tokenString, err := token.SignedString(mySigningKey)
 	if err != nil {
