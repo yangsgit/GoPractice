@@ -62,7 +62,7 @@ func DeleteBook(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, ErrMsgNoAuthorized, http.StatusForbidden)
 		return
 	}
-	err = bs.Delete(&book)
+	err = bs.Delete(book.ID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

@@ -7,9 +7,10 @@ import (
 )
 
 type Services struct {
-	User    UserService
-	Book    BookService
-	Article ArticleService
+	User      UserService
+	Book      BookService
+	Article   ArticleService
+	Subscribe SubscribeService
 }
 
 type UserService struct {
@@ -21,6 +22,10 @@ type BookService struct {
 }
 
 type ArticleService struct {
+	db *gorm.DB
+}
+
+type SubscribeService struct {
 	db *gorm.DB
 }
 
@@ -42,9 +47,10 @@ func MainService() (*Services, error) {
 	db.LogMode(true)
 
 	dbServices, err := &Services{
-		User:    UserService{db},
-		Article: ArticleService{db},
-		Book:    BookService{db},
+		User:      UserService{db},
+		Article:   ArticleService{db},
+		Book:      BookService{db},
+		Subscribe: SubscribeService(db)
 	}, nil
 
 	return dbServices, err
@@ -60,6 +66,10 @@ func (ss *Services) Close() error {
 		return err
 	}
 	err = ss.User.Close()
+	if err != nil {
+		return err
+	}
+	err = ss.Subscribe.Close()
 	if err != nil {
 		return err
 	}

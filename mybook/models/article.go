@@ -13,8 +13,9 @@ func (as *ArticleService) Create(article *Article) error {
 	return as.db.Create(article).Error
 }
 
-func (as *ArticleService) Delete(article *Article) error {
-	return as.db.Delete(article).Error
+func (bs *ArticleService) Delete(id uint) error {
+	article := Article{Model: gorm.Model{ID: id}}
+	return bs.db.Unscoped().Delete(article).Error
 }
 
 func (as *ArticleService) Update(article *Article) error {

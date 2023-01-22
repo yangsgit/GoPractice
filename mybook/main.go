@@ -51,7 +51,8 @@ func main() {
 	r.HandleFunc("/signup", controllers.SignUp)
 	r.HandleFunc("/create-book", controllers.Authorize(controllers.CreateBook))
 	r.HandleFunc("/delete-book", controllers.Authorize(controllers.DeleteBook))
-	r.HandleFunc("/images/{userID:[0-9]+}/{imageID}", controllers.Authorize(controllers.UploadImage))
+	r.HandleFunc("/images/{userID:[0-9]+}", controllers.Authorize(controllers.UploadImage))
+	r.HandleFunc("/images/{userID}/{imageID}", controllers.DownloadImage)
 	http.ListenAndServe("localhost:3000", r)
 }
 

@@ -14,8 +14,9 @@ func (bs *BookService) Create(book *Book) error {
 	return bs.db.Create(book).Error
 }
 
-func (bs *BookService) Delete(book *Book) error {
-	return bs.db.Delete(book).Error
+func (bs *BookService) Delete(id uint) error {
+	book := Book{Model: gorm.Model{ID: id}}
+	return bs.db.Unscoped().Delete(book).Error
 }
 
 // So far only update title
