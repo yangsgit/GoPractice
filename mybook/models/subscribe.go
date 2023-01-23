@@ -16,3 +16,8 @@ func (ss *SubscribeService) Delete(subscribe *Subscribe) error {
 	err := ss.db.Where("author = ?", subscribe.Author).Where("reader = ?", subscribe.Reader)
 	return err.Error
 }
+
+func (ss *SubscribeService) Close() error {
+	err := ss.db.Close()
+	return err
+}

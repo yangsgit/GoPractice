@@ -46,12 +46,12 @@ func MainService() (*Services, error) {
 	}
 	db.LogMode(true)
 
-	dbServices, err := &Services{
+	dbServices := &Services{
 		User:      UserService{db},
 		Article:   ArticleService{db},
 		Book:      BookService{db},
-		Subscribe: SubscribeService(db)
-	}, nil
+		Subscribe: SubscribeService{db},
+	}
 
 	return dbServices, err
 }
