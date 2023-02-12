@@ -17,7 +17,18 @@ func (ss *SubscribeService) Delete(subscribe *Subscribe) error {
 	return err.Error
 }
 
+func (ss *SubscribeService) FindAllReaders(author uint) []Subscribe {
+	var relations []Subscribe
+	ss.db.Where("author = ?", author).Find(&relations)
+	return relations
+}
+
 func (ss *SubscribeService) Close() error {
 	err := ss.db.Close()
+	return err
+}
+
+func (ss *SubscribeService) AutoMigrate() error {
+	err := ss.db.AutoMigrate(&Subscribe{}).Error
 	return err
 }

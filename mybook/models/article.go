@@ -37,3 +37,8 @@ func (as *ArticleService) SearchByTitle(Title string) (*Article, error) {
 func (as *ArticleService) Close() error {
 	return as.db.Close()
 }
+
+func (as *ArticleService) AutoMigrate() error {
+	err := as.db.AutoMigrate(&Article{}).Error
+	return err
+}

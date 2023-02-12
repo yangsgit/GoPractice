@@ -33,7 +33,7 @@ func MainService() (*Services, error) {
 	const (
 		host     = "localhost"
 		port     = 5432
-		user     = "I553294"
+		user     = "yangli"
 		password = "any_password"
 		dbname   = "lenslocked"
 	)
@@ -73,5 +73,29 @@ func (ss *Services) Close() error {
 	if err != nil {
 		return err
 	}
+	return nil
+}
+
+func (ss *Services) AutoMigrateAll() error {
+	fmt.Println("start to migrate...")
+
+	err := ss.User.AutoMigrate()
+	if err != nil {
+		return err
+	}
+	err = ss.Book.AutoMigrateBook()
+	if err != nil {
+		return err
+	}
+	// err = ss.Subscribe.AutoMigrate()
+	// if err != nil {
+	// 	return err
+	// }
+	err = ss.Article.AutoMigrate()
+	if err != nil {
+		return err
+	}
+	fmt.Println("article migration is done")
+	fmt.Print("Sucessfully Migrated!")
 	return nil
 }
